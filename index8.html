@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Happy Paws — PetShop Kesayangan semua</title>
+<meta name="description" content="Toko hewan lucu: makanan, mainan, perlengkapan. Animasi, keranjang, checkout, dark mode, dan UI aesthetic." />
+<style>
+:root{--bg:#f6f5ff;--card:#fff;--accent:#9cc4ff;--accent-2:#ffd6e8;--text:#333;--glass:rgba(255,255,255,0.6);--shadow:0 6px 18px rgba(99,102,241,0.12);--radius:14px}
+[data-theme="kawaii"]{--accent:#9cc4ff;--accent-2:#ffd6e8;--bg:#fff6fb}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:'Inter',Arial,sans-serif;background:linear-gradient(180deg,var(--bg),#fff);color:var(--text);transition:background .35s,color .35s}
+body.dark{--bg:#0f1724;--card:#1d263b;--text:#e6eef8;--accent:#425fff;background:#0f1724;color:#e6eef8}
+.loading-wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,rgba(255,255,255,0.9),rgba(255,255,255,0.6));z-index:9999;backdrop-filter:blur(4px)}
+.loader{width:110px;height:110px;border-radius:18px;background:linear-gradient(180deg,var(--card),var(--accent));display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow)}
+.loader span{font-size:28px}
+header{position:sticky;top:0;z-index:900;background:linear-gradient(90deg,var(--accent),#c3e6ff);padding:14px 18px;display:flex;align-items:center;justify-content:space-between}
+body.dark header{background:linear-gradient(90deg,#1e2a44,#111a2e)}
+.nav-links a{text-decoration:none;color:var(--text);font-weight:600;cursor:pointer}
+.search{display:flex;align-items:center;gap:8px;background:var(--card);padding:8px;border-radius:12px}
+.search input{border:0;background:transparent;color:var(--text)}
+main{padding:26px;max-width:1200px;margin:auto}
+.home-box{display:flex;gap:28px;padding:28px;background:var(--glass);border-radius:18px;box-shadow:var(--shadow)}
+.home-title{font-size:34px;margin:0;color:#6a8cff}
+.home-sub{color:#585858}
+.home-img{width:220px;border-radius:18px;box-shadow:0 14px 30px rgba(0,0,0,0.08);animation:float 3s infinite}
+@keyframes float{0%{transform:translateY(0)}50%{transform:translateY(-8px)}100%{transform:translateY(0)}}
+.produk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px}
+.card{background:var(--card);padding:12px;border-radius:12px;transition:.18s;box-shadow:var(--shadow)}
+.card:hover{transform:translateY(-6px)}
+.card img{width:100%;height:140px;object-fit:cover;border-radius:10px}
+.price{font-weight:800}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.45);display:none;align-items:center;justify-content:center;z-index:1000}
+.drawer{background:var(--card);width:420px;padding:18px;border-radius:16px}
+.info-modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:2000}
+.info-box{background:var(--card);padding:20px;width:380px;border-radius:16px;box-shadow:var(--shadow)}
+</style>
+</head>
+<body data-theme="kawaii">
+<div id="loading" class="loading-wrap"><div class="loader"><span>🐾</span></div></div>
+<header>
+  <div class="brand"><img src="file:///home/.../H%20(1).png" style="width:48px;height:48px;border-radius:12px"><h1>Happy Paws</h1></div>
+  <nav class="nav-links">
+    <a onclick="scrollToSection('home')">Home</a>
+    <a onclick="scrollToSection('produk')">Pembelian</a>
+    <a onclick="scrollToSection('profile')">Profile</a>
+  </nav>
+  <div class="search"><input id="searchInput" placeholder="Cari produk..." oninput="filterProduk()"></div>
+</header>
+
+<main>
+<section id="home">
+<div class="home-box">
+  <div class="home-left">
+    <h2 class="home-title">Selamat Datang di Happy Paws! 🐶🐱</h2>
+    <p class="home-sub">Toko hewan lengkap dari makanan, snack, mainan, hingga perlengkapan premium.</p>
+  </div>
+  <img class="home-img" src="file:///home/.../H%20(1).png">
+</div>
+</section>
+
+<section id="produk">
+<h2>Daftar Produk</h2>
+<div class="produk-grid" id="produk-grid"></div>
+</section>
+
+<section id="profile">
+<h2>Profile</h2>
+<p>FATHIMAH AZZAHRA — XII C SAINTEK</p>
+<a href="https://www.instagram.com/fathimazzrh/" target="_blank">Instagram</a>
+</section>
+</main>
+
+<div id="infoModal" class="info-modal" onclick="closeInfo(event)">
+  <div class="info-box" onclick="event.stopPropagation()">
+    <h3 id="infoName"></h3>
+    <img id="infoImg" style="width:100%;border-radius:12px;margin:10px 0">
+    <p id="infoPrice"></p>
+    <p id="infoDesc" style="opacity:.8"></p>
+    <button onclick="closeInfo()" style="margin-top:10px">Tutup</button>
+  </div>
+</div>
+
+<script>
+const produk=[
+ {id:1,nama:'Dog Food 2.7kg',harga:70000,img:'https://i.pinimg.com/736x/6e/a7/98/6ea7981be98132bbd781c30834d24639.jpg',kategori:'makanan',desc:'Makanan anjing premium rasa beef, sehat dan bergizi.'},
+ {id:2,nama:'Cat Food 2kg',harga:55000,img:'https://i.pinimg.com/736x/80/47/85/80478528c7f89c14b29f636a608176b8.jpg',kategori:'makanan',desc:'Cat food sehat untuk bulu lebih halus dan kuat.'},
+];
+const money=n=>n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const el=id=>document.getElementById(id);
+
+function renderProduk(){
+ const grid=el('produk-grid');grid.innerHTML='';
+ produk.forEach(p=>{
+   const div=document.createElement('div');div.className='card';
+   div.innerHTML=`<img src="${p.img}"><h3>${p.nama}</h3><div class='price'>Rp ${money(p.harga)}</div><button onclick="showInfo(${p.id})">Detail</button>`;
+   grid.appendChild(div);
+ })
+}
+
+function showInfo(id){
+ const p=produk.find(x=>x.id===id);
+ el('infoName').innerText=p.nama;
+ el('infoImg').src=p.img;
+ el('infoPrice').innerText='Harga: Rp '+money(p.harga);
+ el('infoDesc').innerText=p.desc;
+ el('infoModal').style.display='flex';
+}
+function closeInfo(){el('infoModal').style.display='none'}
+function scrollToSection(id){document.getElementById(id).scrollIntoView({behavior:'smooth'})}
+
+window.addEventListener('load',()=>{setTimeout(()=>el('loading').style.display='none',800)});
+renderProduk();
+</script>
+</body>
+</html>
